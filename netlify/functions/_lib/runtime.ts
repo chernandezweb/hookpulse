@@ -1,13 +1,17 @@
 import { HttpError, WebhookService } from '../../../src/core/service';
 import { InMemoryWebhookStore } from '../../../src/core/store';
-import { PostgresWebhookStore } from './postgresStore';
+import { BlobWebhookStore } from './blobStore';
 
 let cachedService: WebhookService | null = null;
 
 export function getWebhookService(): WebhookService {
   if (!cachedService) {
-    const hasDb = Boolean(process.env.NETLIFY_DB_URL || process.env.DATABASE_URL);
-    const store = hasDb ? new PostgresWebhookStore() : new InMemoryWebhookStore();
+    const isNetlifyRuntime = Boolean(
+      process.env.NETLIFY === 'true' ||
+      process.env.SITE_ID ||
+      process.env.NETLIFY_BLOBS_CONTEXT,
+    );
+    const store = isNetlifyRuntime ? new BlobWebhookStore() : new InMemoryWebhookStore();
     cachedService = new WebhookService(store);
   }
   return cachedService;

@@ -21,10 +21,13 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export async function createEndpoint(label = 'Webhook Inbox'): Promise<Endpoint> {
+export async function createEndpoint(
+  label = 'Webhook Inbox',
+  turnstileToken?: string,
+): Promise<Endpoint> {
   const data = await requestJson<{ endpoint: Endpoint }>('/api/endpoints', {
     method: 'POST',
-    body: JSON.stringify({ label }),
+    body: JSON.stringify({ label, turnstileToken }),
   });
   return data.endpoint;
 }

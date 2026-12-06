@@ -31,6 +31,7 @@ import {
   simulateWebhook,
   type SimulatorPreset,
 } from './api';
+import { getTurnstileToken } from './turnstileClient';
 
 type InspectorTab = 'payload' | 'headers' | 'security' | 'replays';
 type FilterStatus = 'all' | SignatureStatus;
@@ -138,10 +139,12 @@ export function App() {
           try {
             ep = await getEndpoint(savedSlug);
           } catch {
-            ep = await createEndpoint('Default Inbox');
+            const token = await getTurnstileToken('create_inbox');
+            ep = await createEndpoint('Default Inbox', token);
           }
         } else {
-          ep = await createEndpoint('Default Inbox');
+          const token = await getTurnstileToken('create_inbox');
+          ep = await createEndpoint('Default Inbox', token);
         }
 
         if (cancelled) return;
@@ -174,7 +177,8 @@ export function App() {
   const handleNewInbox = async () => {
     setBusyAction('new-inbox');
     try {
-      const ep = await createEndpoint('Webhook Inbox');
+      const token = await getTurnstileToken('create_inbox');
+      const ep = await createEndpoint('Webhook Inbox', token);
       setEndpoint(ep);
       setEvents([]);
       setSelectedEventId(null);
